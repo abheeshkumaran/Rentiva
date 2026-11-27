@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db";
 import { CATEGORIES, PURPOSES, RENTAL_TYPES } from "@/lib/constants";
 import { Navbar } from "@/components/Navbar";
 import { ListingCard } from "@/components/ListingCard";
+import { AutoSelect } from "@/components/AutoSelect";
+import { FilterForm } from "@/components/FilterForm";
 
 export const metadata = { title: "Explore — rent or buy" };
 
@@ -44,35 +46,32 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
         <div className="container-x py-10">
           <p className="eyebrow">Explore</p>
           <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight">{heading}</h1>
-          <div className="mt-6 inline-flex rounded-full border border-line bg-cream p-1">
-            <PurposeTab label="All" href={{ ...sp, purpose: undefined }} active={!purpose} />
-            {PURPOSES.map((p) => (
-              <PurposeTab key={p.value} label={p.label} href={{ ...sp, purpose: p.value, ...(p.value === "SALE" ? { rentalType: undefined } : {}) }} active={purpose === p.value} />
-            ))}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <CategoryChip label="All" href={{ ...sp, category: undefined }} active={!category} />
-            {CATEGORIES.map((c) => (
-              <CategoryChip key={c.value} label={c.plural} href={{ ...sp, category: c.value }} active={category === c.value} />
-            ))}
-          </div>
         </div>
       </section>
 
       <section className="container-x grid gap-8 py-10 lg:grid-cols-[280px_1fr]">
         <aside>
-          <form className="card sticky top-24 space-y-5 p-6">
+          <FilterForm key={JSON.stringify(sp)} action="/explore" className="card sticky top-24 space-y-5 p-6">
             <p className="flex items-center gap-2 font-semibold">
               <SlidersHorizontal className="size-4 text-gold" /> Filters
             </p>
-            {category && <input type="hidden" name="category" value={category} />}
             <div>
               <label className="label" htmlFor="purpose">Looking to</label>
-              <select id="purpose" name="purpose" defaultValue={purpose} className="input">
+              <AutoSelect id="purpose" name="purpose" defaultValue={purpose} className="input">
                 <option value="">Rent or buy</option>
-                <option value="RENT">Rent</option>
-                <option value="SALE">Buy</option>
-              </select>
+                {PURPOSES.map((p) => (
+                  <option key={p.value} value={p.value}>{p.label}</option>
+                ))}
+              </AutoSelect>
+            </div>
+            <div>
+              <label className="label" htmlFor="category">Category</label>
+              <AutoSelect id="category" name="category" defaultValue={category} className="input">
+                <option value="">All categories</option>
+                {CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>{c.plural}</option>
+                ))}
+              </AutoSelect>
             </div>
             <div>
               <label className="label" htmlFor="q">Search</label>
@@ -84,12 +83,12 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
             </div>
             <div>
               <label className="label" htmlFor="rentalType">Rental type <span className="normal-case tracking-normal">(rent only)</span></label>
-              <select id="rentalType" name="rentalType" defaultValue={rentalType} className="input">
+              <AutoSelect id="rentalType" name="rentalType" defaultValue={rentalType} className="input" disabled={purpose === "SALE"}>
                 <option value="">Any</option>
                 {RENTAL_TYPES.map((r) => (
                   <option key={r.value} value={r.value}>{r.label}</option>
                 ))}
-              </select>
+              </AutoSelect>
             </div>
             <div>
               <label className="label" htmlFor="maxPrice">{purpose === "SALE" ? "Max price (₹)" : purpose === "RENT" ? "Max rent (₹)" : "Max price / rent (₹)"}</label>
@@ -97,11 +96,11 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
             </div>
             <div>
               <label className="label" htmlFor="sort">Sort by</label>
-              <select id="sort" name="sort" defaultValue={sort} className="input">
+              <AutoSelect id="sort" name="sort" defaultValue={sort} className="input">
                 <option value="newest">Featured & newest</option>
                 <option value="price_asc">Price: low to high</option>
                 <option value="price_desc">Price: high to low</option>
-              </select>
+              </AutoSelect>
             </div>
             <button className="btn-dark w-full">Apply filters</button>
             {hasFilters && (
@@ -109,7 +108,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
                 <X className="size-3.5" /> Clear all
               </Link>
             )}
-          </form>
+          </FilterForm>
         </aside>
 
         <div>
@@ -131,37 +130,5 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
         </div>
       </section>
     </>
-  );
-}
-
-function toHref(href: Record<string, string | string[] | undefined>) {
-  const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(href)) if (typeof v === "string" && v) params.set(k, v);
-  return `/explore${params.size ? `?${params}` : ""}`;
-}
-
-function PurposeTab({ label, href, active }: { label: string; href: Record<string, string | string[] | undefined>; active: boolean }) {
-  return (
-    <Link
-      href={toHref(href)}
-      className={`rounded-full px-5 py-2 text-sm font-bold transition ${active ? "bg-gold text-ink shadow" : "text-ink/60 hover:text-ink"}`}
-    >
-      {label}
-    </Link>
-  );
-}
-
-function CategoryChip({ label, href, active }: { label: string; href: Record<string, string | string[] | undefined>; active: boolean }) {
-  const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(href)) if (typeof v === "string" && v) params.set(k, v);
-  return (
-    <Link
-      href={`/explore${params.size ? `?${params}` : ""}`}
-      className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-        active ? "border-ink bg-ink text-cream" : "border-line bg-cream text-ink/70 hover:border-ink/30 hover:text-ink"
-      }`}
-    >
-      {label}
-    </Link>
   );
 }

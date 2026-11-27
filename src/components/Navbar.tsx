@@ -14,6 +14,7 @@ export async function Navbar({ dark = false }: { dark?: boolean }) {
       <nav className="container-x flex h-18 items-center justify-between py-4">
         <Logo light={dark} />
         <div className="hidden items-center gap-8 md:flex">
+          <Link href="/" className={link}>Home</Link>
           <Link href="/explore?purpose=RENT" className={link}>Rent</Link>
           <Link href="/explore?purpose=SALE" className={link}>Buy</Link>
           <span className={`h-4 w-px ${dark ? "bg-white/15" : "bg-line"}`} />

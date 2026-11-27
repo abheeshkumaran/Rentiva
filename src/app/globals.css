@@ -66,7 +66,7 @@ body {
     @apply mb-1.5 block text-xs font-semibold tracking-wide text-muted uppercase;
   }
   .input {
-    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-gold focus:ring-4 focus:ring-gold/15;
+    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-gold focus:ring-4 focus:ring-gold/15 disabled:cursor-not-allowed disabled:bg-sand/50 disabled:opacity-60;
   }
 
   .eyebrow {

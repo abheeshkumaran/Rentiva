@@ -88,9 +88,10 @@ export async function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="container-x py-5 text-xs text-cream/40">
-          © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
-        </p>
+        <div className="container-x flex flex-wrap items-center justify-between gap-3 py-5 text-xs text-cream/40">
+          <p>© {new Date().getFullYear()} {APP_NAME}. All rights reserved.</p>
+          <Link href="/terms" className="font-semibold text-cream/60 hover:text-cream">Terms &amp; Conditions</Link>
+        </div>
       </div>
     </footer>
   );

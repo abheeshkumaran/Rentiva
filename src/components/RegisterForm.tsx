@@ -50,6 +50,11 @@ export function RegisterForm({ defaultRole }: { defaultRole: "OWNER" | "RENTER" 
         <label className="label" htmlFor="password">Password</label>
         <input id="password" name="password" type="password" minLength={8} required autoComplete="new-password" className="input" placeholder="At least 8 characters" />
       </div>
+      <p className="text-xs text-muted">
+        By creating an account you agree to the{" "}
+        <a href="/terms" target="_blank" className="font-semibold text-gold-dark underline">Terms &amp; Conditions</a>, including that
+        every rental or purchase is at your own risk.
+      </p>
       <FormMessage state={state} />
       <SubmitButton pending={pending} className="btn-gold w-full py-3" pendingText="Creating account…">
         Create account & get my ID

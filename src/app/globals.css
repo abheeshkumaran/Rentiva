@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0c0c10;
+  --color-ink-2: #15151c;
+  --color-ink-3: #1f1f28;
+  --color-cream: #f7f4ee;
+  --color-sand: #ebe5d8;
+  --color-line: #e2dccf;
+  --color-gold: #c39a4e;
+  --color-gold-light: #e0c38a;
+  --color-gold-dark: #94702f;
+  --color-muted: #6c6a72;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-gold-light);
+  color: var(--color-ink);
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  .btn-gold {
+    @apply btn bg-gradient-to-b from-gold-light to-gold text-ink shadow-[0_8px_24px_-10px_rgba(195,154,78,0.8)] hover:brightness-105;
+  }
+  .btn-dark {
+    @apply btn bg-ink text-cream hover:bg-ink-3;
+  }
+  .btn-outline {
+    @apply btn border border-line bg-white/60 text-ink hover:border-ink/30 hover:bg-white;
+  }
+  .btn-ghost-light {
+    @apply btn border border-white/15 bg-white/5 text-cream hover:bg-white/10;
+  }
+  .btn-danger {
+    @apply btn border border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
+  }
+  .btn-sm {
+    @apply px-3.5 py-1.5 text-xs;
+  }
+
+  .card {
+    @apply rounded-3xl border border-line bg-white shadow-[0_1px_0_rgba(0,0,0,0.02),0_12px_40px_-24px_rgba(12,12,16,0.25)];
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-gold focus:ring-4 focus:ring-gold/15;
+  }
+
+  .eyebrow {
+    @apply text-xs font-bold tracking-[0.22em] text-gold uppercase;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase;
+  }
+}
+
+.bg-grain {
+  background-image:
+    radial-gradient(1200px 500px at 85% -10%, rgba(195, 154, 78, 0.22), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(195, 154, 78, 0.12), transparent 60%);
+}
+
+.text-gold-gradient {
+  background: linear-gradient(100deg, #f0d9a8 0%, #c39a4e 45%, #f0d9a8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* room for italic overhang so the last glyph is not clipped */
+  padding-inline-end: 0.12em;
+  margin-inline-end: -0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

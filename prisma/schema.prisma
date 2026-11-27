@@ -1,0 +1,126 @@
+// Rendino – rental & sales marketplace data model
+// MongoDB (Atlas). IDs are cuid strings stored in _id.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+/// role: SUPER_ADMIN | OWNER | RENTER
+/// status: ACTIVE | SUSPENDED
+model User {
+  id           String   @id @default(cuid()) @map("_id")
+  memberId     String   @unique // public unique ID, e.g. OWN-482913
+  role         String   @default("RENTER")
+  status       String   @default("ACTIVE")
+  name         String
+  email        String   @unique
+  mobile       String   @unique
+  passwordHash String
+
+  // Profile
+  whatsapp        String?
+  address         String?
+  place           String?
+  city            String?
+  state           String?
+  pincode         String?
+  bio             String?
+  profileComplete Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  listings          Listing[]
+  enquiriesSent     Enquiry[] @relation("RenterEnquiries")
+  enquiriesReceived Enquiry[] @relation("OwnerEnquiries")
+}
+
+/// purpose: RENT | SALE
+/// category: CAR | BIKE | PLOT
+/// rentalType: DAILY | WEEKLY | MONTHLY (rent only)
+/// status: DRAFT | PUBLISHED | BLOCKED (blocked by super admin)
+model Listing {
+  id      String @id @default(cuid()) @map("_id")
+  code    String @unique // public listing code, e.g. LST-29481
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  purpose       String @default("RENT")
+  category      String
+  title         String
+  vehicleNumber String // registration number, or plot / survey number for plots
+  price         Int // rent per period (RENT) or asking price (SALE)
+  rentalType    String? // RENT only
+  cautionDeposit Int   @default(0) // RENT only
+  negotiable    Boolean @default(false) // SALE only
+  city          String
+  place         String
+  description   String?
+  images        String  @default("[]") // JSON array of file names
+
+  // Vehicle details
+  brand        String?
+  model        String?
+  year         Int?
+  fuelType     String?
+  transmission String?
+  seats        Int?
+  kmDriven     Int? // SALE only
+  ownerCount   Int? // SALE only: number of previous owners
+
+  // Plot details
+  areaSqft Int?
+  plotUse  String?
+
+  status   String  @default("DRAFT")
+  featured Boolean @default(false)
+  views    Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  enquiries Enquiry[]
+
+  @@index([status, purpose, category])
+  @@index([city])
+}
+
+/// status: NEW | CONTACTED | CLOSED
+model Enquiry {
+  id        String  @id @default(cuid()) @map("_id")
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  renterId  String
+  renter    User    @relation("RenterEnquiries", fields: [renterId], references: [id], onDelete: Cascade)
+  ownerId   String
+  owner     User    @relation("OwnerEnquiries", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  message   String?
+  startDate DateTime?
+  status    String    @default("NEW")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([listingId, renterId])
+}
+
+/// Single row (id = 1) of public contact details, editable by the super admin.
+model SiteSetting {
+  id        Int      @id @map("_id")
+  phone     String   @default("")
+  whatsapp  String   @default("")
+  email     String   @default("")
+  address   String   @default("")
+  facebook  String   @default("")
+  instagram String   @default("")
+  twitter   String   @default("")
+  youtube   String   @default("")
+  linkedin  String   @default("")
+  updatedAt DateTime @updatedAt
+}

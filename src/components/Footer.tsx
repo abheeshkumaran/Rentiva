@@ -14,7 +14,7 @@ export async function Footer() {
     <footer className="mt-auto bg-ink text-cream/70">
       <div className="container-x grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
-          <Logo light />
+          <Logo light className="h-11" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed">
             A premium marketplace to rent or buy cars, bikes and plots directly from their owners. No middlemen,
             no hidden commissions.

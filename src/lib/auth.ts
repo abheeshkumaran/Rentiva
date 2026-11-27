@@ -5,7 +5,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { prisma } from "./db";
 import { dashboardPath, type Role } from "./constants";
 
-const COOKIE = "rendino_session";
+const COOKIE = "rentiva_session";
 const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 function secret() {

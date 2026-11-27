@@ -5,6 +5,7 @@ import { BadgeIndianRupee, ImagePlus, KeyRound, Send, Save, X } from "lucide-rea
 import { saveListing } from "@/app/actions/listings";
 import { CATEGORIES, FUEL_TYPES, MAX_IMAGES, MAX_IMAGE_BYTES, PLOT_USES, RENTAL_TYPES, TRANSMISSIONS, type Category, type Purpose } from "@/lib/constants";
 import { imageUrl } from "@/lib/format";
+import { compressImage } from "@/lib/compress-image";
 import { CategoryIcon } from "./CategoryIcon";
 import { FormMessage } from "./FormMessage";
 import { SubmitButton } from "./SubmitButton";
@@ -44,6 +45,7 @@ export function ListingForm({ listing, defaultCity }: { listing?: EditableListin
   const [kept, setKept] = useState<string[]>(listing?.images ?? []);
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [optimising, setOptimising] = useState(false);
 
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
@@ -52,25 +54,38 @@ export function ListingForm({ listing, defaultCity }: { listing?: EditableListin
   const isPlot = category === "PLOT";
   const numberLabel = CATEGORIES.find((c) => c.value === category)!.numberLabel;
 
-  function addFiles(list: FileList | null) {
-    if (!list) return;
+  async function addFiles(list: FileList | null) {
+    if (!list?.length) return;
     setFileError(null);
-    const incoming = Array.from(list).filter((f) => {
-      if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
-        setFileError(`"${f.name}" isn't a JPG, PNG or WEBP image.`);
-        return false;
+    setOptimising(true);
+    const incoming: File[] = [];
+    try {
+      for (const f of Array.from(list).slice(0, MAX_IMAGES - total)) {
+        if (!f.type.startsWith("image/")) {
+          setFileError(`"${f.name}" isn't an image.`);
+          continue;
+        }
+        // Shrink in the browser so uploads are fast and stay under hosting size limits.
+        const small = await compressImage(f);
+        if (!small) {
+          setFileError(`"${f.name}" can't be read. Please use a JPG, PNG or WEBP photo.`);
+          continue;
+        }
+        if (small.size > MAX_IMAGE_BYTES) {
+          setFileError(`"${f.name}" is too large even after compression.`);
+          continue;
+        }
+        incoming.push(small);
       }
-      if (f.size > MAX_IMAGE_BYTES) {
-        setFileError(`"${f.name}" is larger than 5 MB.`);
-        return false;
-      }
-      return true;
-    });
+    } finally {
+      setOptimising(false);
+    }
     setFiles((prev) => [...prev, ...incoming].slice(0, MAX_IMAGES - kept.length));
   }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (optimising) return;
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
     const fd = new FormData(e.currentTarget, submitter);
     fd.delete("images");
@@ -147,7 +162,7 @@ export function ListingForm({ listing, defaultCity }: { listing?: EditableListin
               <span className="text-xs font-semibold">Add photos</span>
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/*"
                 multiple
                 className="sr-only"
                 onChange={(e) => {
@@ -158,6 +173,7 @@ export function ListingForm({ listing, defaultCity }: { listing?: EditableListin
             </label>
           )}
         </div>
+        {optimising && <p className="mt-3 text-sm text-muted">Optimising photos…</p>}
         {fileError && <p className="mt-3 text-sm text-red-600">{fileError}</p>}
       </section>
 
@@ -251,10 +267,10 @@ export function ListingForm({ listing, defaultCity }: { listing?: EditableListin
           {!state?.error && <p className="text-xs text-muted">Visitors only see photos and price. Your contact details & number unlock for registered members.</p>}
         </div>
         <div className="flex gap-2">
-          <SubmitButton pending={pending} name="intent" value="draft" className="btn-outline">
+          <SubmitButton pending={pending || optimising} name="intent" value="draft" className="btn-outline">
             <Save className="size-4" /> Save draft
           </SubmitButton>
-          <SubmitButton pending={pending} name="intent" value="publish" className="btn-gold" pendingText="Saving…">
+          <SubmitButton pending={pending || optimising} name="intent" value="publish" className="btn-gold" pendingText="Saving…">
             <Send className="size-4" /> {v?.status === "PUBLISHED" ? "Update & keep live" : "Publish"}
           </SubmitButton>
         </div>

@@ -1,4 +1,4 @@
-# Rendino — Premium rent & sale marketplace
+# Rentiva — Premium rent & sale marketplace
 
 A Next.js platform where **owners rent out or sell cars, bikes and plots**, and **customers rent or buy directly from owners**.
 Three panels: **Super Admin**, **Owner / Seller** and **Customer**.
@@ -55,7 +55,7 @@ If you only want the admin account without demo data: `npx prisma db push && npm
 - **Tailwind CSS v4**
 - **Prisma 6** + **MongoDB Atlas** (database `rendino`; connection string in `DATABASE_URL` in `.env`)
 - Auth: signed JWT in an httpOnly cookie (`jose`), bcrypt password hashes, role checks in every page and action
-- Uploaded photos are stored in `/uploads` and served from `/media/<file>`
+- Photos are shrunk in the browser (max 1600px JPEG) and stored in MongoDB (`Media` collection), served from `/media/<id>.jpg`
 
 ```
 prisma/schema.prisma     data model (User, Listing, Enquiry, SiteSetting)
@@ -73,5 +73,5 @@ src/components/          UI components
 - Set a long random `AUTH_SECRET` in the environment.
 - In Atlas, allow your server's IP under *Network Access*.
 - The old SQLite data is backed up in `prisma/sqlite-backup/`. `npm run db:migrate-from-sqlite` re-copies it into MongoDB (safe to re-run).
-- `/uploads` must be on persistent storage. On serverless hosts, move uploads to S3, Cloudinary or similar
-  (see `src/lib/uploads.ts`).
+- Works on serverless hosts (e.g. Vercel): nothing is written to disk. On Vercel set `DATABASE_URL` and `AUTH_SECRET`
+  in the project's environment variables and allow Vercel's IPs (or `0.0.0.0/0`) in Atlas *Network Access*.

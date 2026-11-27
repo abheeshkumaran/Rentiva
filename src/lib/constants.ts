@@ -1,4 +1,4 @@
-export const APP_NAME = "Rendino";
+export const APP_NAME = "Rentiva";
 export const APP_TAGLINE = "Rent or buy cars, bikes & plots — direct from owners.";
 
 export type Role = "SUPER_ADMIN" | "OWNER" | "RENTER";

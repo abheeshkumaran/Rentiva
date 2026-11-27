@@ -14,7 +14,7 @@ export function ProfilePage({ user, welcome }: { user: CurrentUser; welcome: boo
         <div className="mb-6 flex items-start gap-4 rounded-3xl border border-gold/40 bg-gold/10 p-5">
           <PartyPopper className="mt-0.5 size-6 shrink-0 text-gold-dark" />
           <div>
-            <p className="font-semibold">Welcome to Rendino! Your member ID is {user.memberId}.</p>
+            <p className="font-semibold">Welcome to Rentiva! Your member ID is {user.memberId}.</p>
             <p className="text-sm text-muted">Complete your profile below to {user.role === "OWNER" ? "start listing for rent or sale" : "unlock owner contact details"}.</p>
           </div>
         </div>

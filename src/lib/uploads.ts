@@ -1,9 +1,11 @@
-import { mkdir, unlink, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { prisma } from "./db";
 import { MAX_IMAGE_BYTES } from "./constants";
 
-export const UPLOAD_DIR = path.join(process.cwd(), "uploads");
+/**
+ * Listing photos are stored in MongoDB (Media collection), not on disk, so the app
+ * also works on hosts with a read-only filesystem (e.g. Vercel). Each listing's
+ * `images` field holds names like "<mediaId>.jpg", served from /media/<name>.
+ */
 
 const EXT: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -11,7 +13,7 @@ const EXT: Record<string, string> = {
   "image/webp": "webp",
 };
 
-export const SAFE_FILE = /^[a-f0-9-]{36}\.(jpg|png|webp)$/;
+export const SAFE_FILE = /^([a-z0-9]{20,40})\.(jpg|png|webp)$/;
 
 export function validateImages(files: File[]): string | null {
   for (const f of files) {
@@ -22,18 +24,24 @@ export function validateImages(files: File[]): string | null {
 }
 
 export async function saveImages(files: File[]): Promise<string[]> {
-  await mkdir(UPLOAD_DIR, { recursive: true });
   const names: string[] = [];
   for (const f of files) {
-    const name = `${randomUUID()}.${EXT[f.type]}`;
-    await writeFile(path.join(UPLOAD_DIR, name), Buffer.from(await f.arrayBuffer()));
-    names.push(name);
+    const media = await prisma.media.create({
+      data: { contentType: f.type, size: f.size, data: new Uint8Array(await f.arrayBuffer()) },
+      select: { id: true },
+    });
+    names.push(`${media.id}.${EXT[f.type]}`);
   }
   return names;
 }
 
 export async function deleteImages(names: string[]) {
-  await Promise.all(
-    names.filter((n) => SAFE_FILE.test(n)).map((n) => unlink(path.join(UPLOAD_DIR, n)).catch(() => {})),
-  );
+  const ids = names.map((n) => SAFE_FILE.exec(n)?.[1]).filter((id): id is string => !!id);
+  if (ids.length) await prisma.media.deleteMany({ where: { id: { in: ids } } });
+}
+
+export async function readImage(name: string) {
+  const id = SAFE_FILE.exec(name)?.[1];
+  if (!id) return null;
+  return prisma.media.findUnique({ where: { id }, select: { contentType: true, data: true } });
 }

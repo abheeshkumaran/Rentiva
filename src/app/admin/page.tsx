@@ -25,7 +25,7 @@ export default async function AdminHome() {
 
   return (
     <>
-      <PageHeader eyebrow="Super admin" title="Platform overview" desc="Everything happening on Rendino at a glance." />
+      <PageHeader eyebrow="Super admin" title="Platform overview" desc="Everything happening on Rentiva at a glance." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard dark label="Live listings" value={st("PUBLISHED")} hint={`${st("DRAFT")} drafts · ${st("BLOCKED")} blocked`} />
         <StatCard label="Owners" value={owners} />

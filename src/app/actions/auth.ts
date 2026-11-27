@@ -11,7 +11,7 @@ import { dashboardPath } from "@/lib/constants";
 export type FormState = { error?: string; success?: string } | undefined;
 
 const registerSchema = z.object({
-  role: z.enum(["OWNER", "RENTER"], { message: "Choose how you want to use Rendino." }),
+  role: z.enum(["OWNER", "RENTER"], { message: "Choose how you want to use Rentiva." }),
   name: z.string().trim().min(2, "Enter your full name."),
   email: z.email("Enter a valid email address.").transform((e) => e.toLowerCase()),
   mobile: z

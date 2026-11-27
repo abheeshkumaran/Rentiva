@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next } = await searchParams;
 
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to your Rendino account.">
+    <AuthShell title="Welcome back" subtitle="Sign in to your Rentiva account.">
       <LoginForm next={typeof next === "string" ? next : undefined} />
       <p className="mt-8 text-center text-sm text-muted">
         New here?{" "}

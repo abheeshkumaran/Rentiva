@@ -8,7 +8,7 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = (process.env.ADMIN_EMAIL ?? "admin@rendino.local").toLowerCase();
+  const email = (process.env.ADMIN_EMAIL ?? "admin@rentiva.local").toLowerCase();
   const password = process.env.ADMIN_PASSWORD ?? "Admin@12345";
 
   await prisma.user.upsert({

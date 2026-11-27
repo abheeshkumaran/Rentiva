@@ -1,4 +1,4 @@
-// Rendino – rental & sales marketplace data model
+// Rentiva – rental & sales marketplace data model
 // MongoDB (Atlas). IDs are cuid strings stored in _id.
 
 generator client {
@@ -123,4 +123,13 @@ model SiteSetting {
   youtube   String   @default("")
   linkedin  String   @default("")
   updatedAt DateTime @updatedAt
+}
+
+/// Uploaded listing photos, stored in the database so the app works on serverless hosts.
+model Media {
+  id          String   @id @default(cuid()) @map("_id")
+  contentType String
+  size        Int
+  data        Bytes
+  createdAt   DateTime @default(now())
 }

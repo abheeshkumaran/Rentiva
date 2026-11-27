@@ -94,19 +94,25 @@ export async function saveListing(listingId: string | null, _prev: FormState, fo
     return { error: "Complete your profile (address, place, city, PIN) before publishing." };
   }
 
-  const saved = await saveImages(files);
-  const images = JSON.stringify([...keep, ...saved]);
-
   let status = wantsPublish ? "PUBLISHED" : "DRAFT";
   if (existing?.status === "BLOCKED") status = "BLOCKED";
 
-  if (existing) {
-    await prisma.listing.update({ where: { id: existing.id }, data: { ...data, images, status } });
-    await deleteImages(previous.filter((p) => !keep.includes(p)));
-  } else {
-    await prisma.listing.create({
-      data: { ...data, images, status, ownerId: user.id, code: await generateListingCode() },
-    });
+  let saved: string[] = [];
+  try {
+    saved = await saveImages(files);
+    const images = JSON.stringify([...keep, ...saved]);
+    if (existing) {
+      await prisma.listing.update({ where: { id: existing.id }, data: { ...data, images, status } });
+      await deleteImages(previous.filter((p) => !keep.includes(p)));
+    } else {
+      await prisma.listing.create({
+        data: { ...data, images, status, ownerId: user.id, code: await generateListingCode() },
+      });
+    }
+  } catch (err) {
+    console.error("saveListing failed:", err);
+    await deleteImages(saved).catch(() => {});
+    return { error: "We couldn’t save your listing right now. Please try again in a moment." };
   }
 
   revalidatePath("/", "layout");
